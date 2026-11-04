@@ -1,6 +1,6 @@
-import { dateToText } from "@/helpers/RenderHelpers";
 import dayjs from "dayjs";
 import { Note, Notu, Space } from "notu";
+import { dateToText } from "../../helpers/RenderHelpers";
 import { CalendarSpace } from "../calendar/CalendarSpace";
 import { CommonSpace } from "../common/CommonSpace";
 import { DurationData } from "../common/DurationNoteTagData";
@@ -101,11 +101,13 @@ export async function generateCelebrationNotes(
     for (const celebration of celebrations) {
         const recurringData = RecurringData.new(celebration.getTag(context.commonSpace.recurring));
 
+        let anyPeopleCelebrating = false;
         for (const person of people) {
             
             const personCelebrationData = PersonCelebrationData.new(person.getTag(celebration.ownTag));
             if (!personCelebrationData)
                 continue;
+            anyPeopleCelebrating = true;
 
             const previousEventDates = previousEvents
             .filter(x => 
@@ -125,7 +127,8 @@ export async function generateCelebrationNotes(
                     person,
                     spaceToSaveEventsTo,
                     context.calendarSpace,
-                    context.commonSpace
+                    context.commonSpace,
+                    context.peopleSpace
                 );
                 output.push(eventNote);
                 const reminderNote = generateNewReminderNote(
@@ -135,10 +138,36 @@ export async function generateCelebrationNotes(
                     person,
                     spaceToSaveRemindersTo,
                     context.tasksSpace,
-                    context.commonSpace
+                    context.commonSpace,
+                    context.peopleSpace
                 );
                 if (!!reminderNote)
                     output.push(reminderNote);
+            }
+        }
+
+        if (!anyPeopleCelebrating && !!recurringData) {
+            const previousEventDates = previousEvents
+            .filter(x => 
+                !!x.getTag(celebration.ownTag)
+            )
+            .map(x => getEventDate(x, context.commonSpace))
+            .filter(x => x != null)
+            .sort((a, b) => b.getTime() - a.getTime());
+
+            const newEventDates = getNewCelebrationDates(recurringData, null, previousEventDates);
+            
+            for (const newEventDate of newEventDates) {
+                const eventNote = generateNewEventNote(
+                    newEventDate,
+                    celebration,
+                    null,
+                    spaceToSaveEventsTo,
+                    context.calendarSpace,
+                    context.commonSpace,
+                    context.peopleSpace
+                );
+                output.push(eventNote);
             }
         }
     }
@@ -208,15 +237,22 @@ export function getEventDate(event: Note, commonSpace: CommonSpace): Date {
 export function generateNewEventNote(
     eventDate: Date,
     celebration: Note,
-    person: Note,
+    person: Note | null,
     eventsSpace: Space,
     calendarSpace: CalendarSpace,
-    commonSpace: CommonSpace
+    commonSpace: CommonSpace,
+    peopleSpace: PeopleSpace
 ): Note {
-    const event = new Note(`${celebration.ownTag.name} for ${person.ownTag.name}`)
-        .in(eventsSpace);
+    const event = celebration.duplicateAsNew().in(eventsSpace);
+    event.removeTag(commonSpace.recurring).removeTag(peopleSpace.celebration);
+    for (const nt of [...peopleSpace.getCircles(event), ...peopleSpace.getPeople(event)])
+        event.removeTag(nt.tag);
+    event.text = `${celebration.ownTag.name}`;
+    if (!!person) {
+        event.text += ` for ${person.ownTag.name}`;
+        event.addTag(person.ownTag);
+    }
     event.addTag(celebration.ownTag);
-    event.addTag(person.ownTag);
     event.addTag(calendarSpace.event);
     event.addTag(commonSpace.generated);
     const scheduled = ScheduledData.addTag(event, commonSpace);
@@ -237,13 +273,17 @@ export function generateNewReminderNote(
     person: Note,
     remindersSpace: Space,
     tasksSpace: TasksSpace,
-    commonSpace: CommonSpace
+    commonSpace: CommonSpace,
+    peopleSpace: PeopleSpace
 ): Note {
     if (personCelebrationData.planDaysAhead == null)
         return null;
 
-    const reminder = new Note(`Begin thinking of ${celebration.ownTag.name} plans for ${person.ownTag.name} (${dateToText(eventDate)})`)
-        .in(remindersSpace);
+    const reminder = celebration.duplicateAsNew().in(remindersSpace);
+    reminder.text = `Begin thinking of ${celebration.ownTag.name} plans for ${person.ownTag.name} (${dateToText(eventDate)})`;
+    reminder.removeTag(commonSpace.recurring).removeTag(peopleSpace.celebration);
+    for (const nt of [...peopleSpace.getCircles(reminder), ...peopleSpace.getPeople(reminder)])
+        reminder.removeTag(nt.tag);
     reminder.addTag(celebration.ownTag);
     reminder.addTag(person.ownTag);
     reminder.addTag(tasksSpace.task);

@@ -1,4 +1,4 @@
-import { Notu, Space, Tag } from "notu";
+import { Note, NoteTag, Notu, Space, Tag } from "notu";
 import { LogicalSpace } from "../LogicalSpace";
 import { PeopleSpaceSetup } from "./PeopleSpaceSetup";
 
@@ -30,5 +30,24 @@ export class PeopleSpace implements LogicalSpace {
         this._circle = notu.getTagByName(PeopleSpaceSetup.circle, this._space);
         this._celebration = notu.getTagByName(PeopleSpaceSetup.celebration, this._space);
         this._celebrationEventsProcess = notu.getTagByName(PeopleSpaceSetup.celebrationEventsProcess, this._space);
+    }
+
+
+    getPeople(note: Note): Array<NoteTag> {
+        const output = new Array<NoteTag>();
+        for (const nt of note.tags) {
+            if (nt.tag.linksTo(this.person))
+                output.push(nt);
+        }
+        return output;
+    }
+
+    getCircles(note: Note): Array<NoteTag> {
+        const output = new Array<NoteTag>();
+        for (const nt of note.tags) {
+            if (nt.tag.linksTo(this.circle))
+                output.push(nt);
+        }
+        return output;
     }
 }

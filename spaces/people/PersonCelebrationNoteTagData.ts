@@ -1,6 +1,6 @@
-import { mapDateToNumber, mapNumberToDate } from "@/sqlite/SQLMappings";
 import dayjs from "dayjs";
 import { Note, NoteTag, Tag } from "notu";
+import { mapDateToNumber, mapNumberToDate } from "../../sqlite/SQLMappings";
 import { PeopleSpaceSetup } from "./PeopleSpaceSetup";
 
 export class PersonCelebrationData {
