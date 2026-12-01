@@ -13,6 +13,8 @@ export default {
     passwordProtection: 'Password Protection',
     shuffleChoicesProcess: 'Shuffle Choices',
     removeFinishedChecklistItemsProcess: 'Remove Finished Checklist Items',
+    hideFinishedChecklistItemsProcess: 'Hide Finished Checklist Items',
+    unhideAllChecklistItemsProcess: 'Unhide All Checklist Items',
     enterPasswordProcess: 'Enter Password',
     forgetPasswordProcess: 'Forget Password',
     textFilter: 'Text Filter'

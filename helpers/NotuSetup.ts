@@ -58,6 +58,7 @@ import DeleteNoteProcessNoteTagDataComponentFactory from '@/spaces/system/Delete
 import EditNoteProcessNoteTagDataComponentFactory from '@/spaces/system/EditNoteProcessNoteTagDataComponent';
 import EnterPasswordProcessNoteTagDataComponentFactory from '@/spaces/system/EnterPasswordProcessNoteTagDataComponent';
 import ForgetPasswordProcessNoteTagDataComponentFactory from '@/spaces/system/ForgetPasswordProcessNoteTagDataComponent';
+import HideFinishedChecklistItemsProcessNoteTagDataComponentFactory from '@/spaces/system/HideFinishedChecklistItemsProcessNoteTagDataComponent';
 import PageNoteTagDataComponentFactory from '@/spaces/system/PageNoteTagDataComponent';
 import PasswordProtectionNoteTagDataComponentFactory from '@/spaces/system/PasswordProtectionNoteTagDataComponent';
 import PasswordProtectionRefNoteTagDataComponentFactory from '@/spaces/system/PasswordProtectionRefNoteTagDataComponent';
@@ -68,6 +69,7 @@ import ShowRelatedNotesProcessNoteTagDataComponentFactory from '@/spaces/system/
 import ShuffleChoicesProcessNoteTagDataComponentFactory from '@/spaces/system/ShuffleChoicesProcessNoteTagDataComponent';
 import { SystemSpaceSetup } from '@/spaces/system/SystemSpaceSetup';
 import TextFilterNoteTagDataComponentFactory from '@/spaces/system/TextFilterNoteTagDataComponent';
+import UnhideAllChecklistItemsProcessNoteTagDataComponentFactory from '@/spaces/system/UnhideAllChecklistItemsProcessNoteTagDataComponent';
 import DeadlineNoteTagDataComponentFactory from '@/spaces/tasks/DeadlineNoteTagDataComponent';
 import { TasksSpaceSetup } from '@/spaces/tasks/TasksSpaceSetup';
 import { NotuSQLiteCacheFetcher } from '@/sqlite/NotuSQLiteCacheFetcher';
@@ -147,20 +149,22 @@ export function getNoteTagComponentFactories(cache: NotuCache): Array<NoteTagDat
         new CloneNoteProcessNoteTagDataComponentFactory(),
         new CreateNoteProcessNoteTagDataComponentFactory(),
         new CustomProcessNoteTagDataComponentFactory(),
+        new DeleteDisplayedNotesProcessNoteTagDataComponentFactory(),
         new DeleteNoteProcessNoteTagDataComponentFactory(),
         new EditNoteProcessNoteTagDataComponentFactory(),
-        new PageNoteTagDataComponentFactory(),
-        new ProcessAvailabilityNoteTagDataComponentFactory(),
-        new ProcessNoteTagDataComponentFactory(),
-        new ShowRelatedNotesProcessNoteTagDataComponentFactory(),
-        new DeleteDisplayedNotesProcessNoteTagDataComponentFactory(),
-        new ShuffleChoicesProcessNoteTagDataComponentFactory(),
-        new RemoveFinishedChecklistItemsProcessNoteTagDataComponentFactory(),
-        new PasswordProtectionNoteTagDataComponentFactory(),
         new EnterPasswordProcessNoteTagDataComponentFactory(),
         new ForgetPasswordProcessNoteTagDataComponentFactory(),
+        new HideFinishedChecklistItemsProcessNoteTagDataComponentFactory(),
+        new PageNoteTagDataComponentFactory(),
+        new PasswordProtectionNoteTagDataComponentFactory(),
         new PasswordProtectionRefNoteTagDataComponentFactory(),
-        new TextFilterNoteTagDataComponentFactory()
+        new ProcessAvailabilityNoteTagDataComponentFactory(),
+        new ProcessNoteTagDataComponentFactory(),
+        new RemoveFinishedChecklistItemsProcessNoteTagDataComponentFactory(),
+        new ShowRelatedNotesProcessNoteTagDataComponentFactory(),
+        new ShuffleChoicesProcessNoteTagDataComponentFactory(),
+        new TextFilterNoteTagDataComponentFactory(),
+        new UnhideAllChecklistItemsProcessNoteTagDataComponentFactory()
     ];
     if (!!cache.getSpaceByInternalName(CommonSpaceSetup.internalName)) {
         output.push(...[

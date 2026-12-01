@@ -178,5 +178,23 @@ export class SystemSpaceSetup {
             await notu.saveNotes([textFilter]);
             await notu.saveSpace(systemSpace);
         }
+
+        if (systemSpace.version == '1.6.0') {
+            systemSpace.version = '1.7.0';
+            const system = new SystemSpace(notu);
+
+            const hideFinishedChecklistItemsProcess = new Note(`Process which will hide all checked items from any checklists that have been added to a note.`)
+                .in(systemSpace).setOwnTag(defs.hideFinishedChecklistItemsProcess);
+            hideFinishedChecklistItemsProcess.ownTag.asInternal();
+            hideFinishedChecklistItemsProcess.addTag(system.process);
+
+            const unhideAllChecklistItemsProcess = new Note(`Process which will unhide all items from any checklists that have been added to a note.`)
+                .in(systemSpace).setOwnTag(defs.unhideAllChecklistItemsProcess);
+            unhideAllChecklistItemsProcess.ownTag.asInternal();
+            unhideAllChecklistItemsProcess.addTag(system.process);
+
+            await notu.saveNotes([hideFinishedChecklistItemsProcess, unhideAllChecklistItemsProcess]);
+            await notu.saveSpace(systemSpace);
+        }
     }
 }

@@ -13,14 +13,16 @@ export class NoteChecklistLine {
     get content(): Array<any> { return this._content; }
 
     done: boolean;
+    hide: boolean;
 
-    constructor(content: Array<any>, done: boolean) {
+    constructor(content: Array<any>, done: boolean, hide: boolean) {
         this._content = content;
         this.done = done;
+        this.hide = hide;
     }
 
     getText(): string {
-        return `<Item${this.done ? ' done' : ''}>${this.content.map(x => x.getText()).join('')}</Item>`;
+        return `<Item${this.done ? ' done' : ''}${this.hide ? ' hide' : ''}>${this.content.map(x => x.getText()).join('')}</Item>`;
     }
 }
 
@@ -43,6 +45,16 @@ export class NoteChecklist {
         this._lines = this._lines.filter(x => !x.done);
     }
 
+    hideFinishedItems(): void {
+        for (const line of this._lines.filter(x => x.done))
+            line.hide = true;
+    }
+
+    unhideAllItems(): void {
+        for (const line of this._lines)
+            line.hide = false;
+    }
+
     render() {
         const manualRefresh = useManualRefresh();
         const myself = this;
@@ -55,7 +67,7 @@ export class NoteChecklist {
 
         return (
             <YStack>
-                {this.lines.map((line, index) => (
+                {this.lines.filter(x => !x.hide).map((line, index) => (
                     <XStack key={index} marginBlock={2}>
                         <Checkbox checked={line.done}
                                   onCheckedChange={() => onCheckboxChange(line)}
@@ -110,7 +122,7 @@ export class NoteChecklist {
         }
 
         function addNewLine(): void {
-            myself.lines.push(new NoteChecklistLine([], false));
+            myself.lines.push(new NoteChecklistLine([], false, false));
             manualRefresh();
         }
 
@@ -210,7 +222,7 @@ ${textContent}
                     .split('\n')
                     .map(x => x.trim())
                     .filter(x => !!x)
-                    .map(x => new NoteChecklistLine([childComponentFactory(x)], false))
+                    .map(x => new NoteChecklistLine([childComponentFactory(x)], false, false))
                 );
             }
             else if (child.tag == 'Item') {
@@ -219,11 +231,15 @@ ${textContent}
                     child.attributes.hasOwnProperty('done') && (
                         child.attributes['done'] == true ||
                         child.attributes['done'].toUpperCase() == 'TRUE'
+                    ),
+                    child.attributes.hasOwnProperty('hide') && (
+                        child.attributes['hide'] == true ||
+                        child.attributes['hide'].toUpperCase() == 'TRUE'
                     )
                 ));
             }
             else
-                lines.push(new NoteChecklistLine([childComponentFactory(child)], false));
+                lines.push(new NoteChecklistLine([childComponentFactory(child)], false, false));
         }
 
         return new NoteChecklist(lines, save);

@@ -48,6 +48,12 @@ export class SystemSpace implements LogicalSpace {
     private _removeFinishedChecklistItemsProcess: Tag;
     get removeFinishedChecklistItemsProcess(): Tag { return this._removeFinishedChecklistItemsProcess; }
 
+    private _hideFinishedChecklistItemsProcess: Tag;
+    get hideFinishedChecklistItemsProcess(): Tag { return this._hideFinishedChecklistItemsProcess; }
+
+    private _unhideAllChecklistItemsProcess: Tag;
+    get unhideAllChecklistItemsProcess(): Tag { return this._unhideAllChecklistItemsProcess; }
+
     private _enterPasswordProcess: Tag;
     get enterPasswordProcess(): Tag { return this._enterPasswordProcess; }
 
@@ -77,6 +83,8 @@ export class SystemSpace implements LogicalSpace {
         this._passwordProtection = notu.getTagByName(defs.passwordProtection, this._space);
         this._shuffleChoicesProcess = notu.getTagByName(defs.shuffleChoicesProcess, this._space);
         this._removeFinishedChecklistItemsProcess = notu.getTagByName(defs.removeFinishedChecklistItemsProcess, this._space);
+        this._hideFinishedChecklistItemsProcess = notu.getTagByName(defs.hideFinishedChecklistItemsProcess, this._space);
+        this._unhideAllChecklistItemsProcess = notu.getTagByName(defs.unhideAllChecklistItemsProcess, this._space);
         this._enterPasswordProcess = notu.getTagByName(defs.enterPasswordProcess, this._space);
         this._forgetPasswordProcess = notu.getTagByName(defs.forgetPasswordProcess, this._space);
         this._textFilter = notu.getTagByName(defs.textFilter, this._space);
