@@ -59,6 +59,7 @@ import EditNoteProcessNoteTagDataComponentFactory from '@/spaces/system/EditNote
 import EnterPasswordProcessNoteTagDataComponentFactory from '@/spaces/system/EnterPasswordProcessNoteTagDataComponent';
 import ForgetPasswordProcessNoteTagDataComponentFactory from '@/spaces/system/ForgetPasswordProcessNoteTagDataComponent';
 import HideFinishedChecklistItemsProcessNoteTagDataComponentFactory from '@/spaces/system/HideFinishedChecklistItemsProcessNoteTagDataComponent';
+import MoveDisplayedNotesProcessNoteTagDataComponentFactory from '@/spaces/system/MoveDisplayedNotesProcessNoteTagDataComponent';
 import PageNoteTagDataComponentFactory from '@/spaces/system/PageNoteTagDataComponent';
 import PasswordProtectionNoteTagDataComponentFactory from '@/spaces/system/PasswordProtectionNoteTagDataComponent';
 import PasswordProtectionRefNoteTagDataComponentFactory from '@/spaces/system/PasswordProtectionRefNoteTagDataComponent';
@@ -155,6 +156,7 @@ export function getNoteTagComponentFactories(cache: NotuCache): Array<NoteTagDat
         new EnterPasswordProcessNoteTagDataComponentFactory(),
         new ForgetPasswordProcessNoteTagDataComponentFactory(),
         new HideFinishedChecklistItemsProcessNoteTagDataComponentFactory(),
+        new MoveDisplayedNotesProcessNoteTagDataComponentFactory(),
         new PageNoteTagDataComponentFactory(),
         new PasswordProtectionNoteTagDataComponentFactory(),
         new PasswordProtectionRefNoteTagDataComponentFactory(),

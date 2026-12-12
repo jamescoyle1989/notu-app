@@ -22,7 +22,7 @@ export default class DeleteDisplayedNotesProcessNoteTagDataComponentFactory impl
             )
                 return Promise.resolve(true);
         }
-        throw new Error('Delete Displayed Notes Process expects to be added to a page definition.');
+        throw new Error('Delete Displayed Notes expects to be added to a page definition.');
     }
 
     getDataObject(noteTag: NoteTag) {

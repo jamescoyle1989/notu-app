@@ -28,7 +28,7 @@ export class DeleteDisplayedNotesProcessData extends ProcessDataBase {
         const systemSpace = new SystemSpace(notu);
         const pageData = note.getTagData(systemSpace.page, PageData);
         if (!pageData)
-            return new ShowErrorAction('The Delete Displayed Notes Process expects to be added to a page, which it can then access the data of when run.');
+            return new ShowErrorAction('Delete Displayed Notes expects to be added to a page, which it can then access the data of when run.');
         
         const notes = await notu.getNotes(pageData.query, pageData.searchAllSpaces ? null : note.space.id);
         await notu.saveNotes(notes.filter(x => !x.ownTag?.isInternal).map(x => x.delete()));

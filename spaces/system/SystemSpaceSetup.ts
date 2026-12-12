@@ -196,5 +196,27 @@ export class SystemSpaceSetup {
             await notu.saveNotes([hideFinishedChecklistItemsProcess, unhideAllChecklistItemsProcess]);
             await notu.saveSpace(systemSpace);
         }
+
+        if (systemSpace.version == '1.7.0') {
+            systemSpace.version = '2.0.0';
+            const system = new SystemSpace(notu);
+            const notesToSave = [];
+
+            // Name got changed from 'Delete Displayed Notes Process' to 'Delete Displayed Notes'
+            const deleteDisplayedNotes = await notu.getNotes(`name = '${defs.deleteDisplayedNotesProcess} Process'`, systemSpace.id);
+            if (deleteDisplayedNotes.length == 1) {
+                deleteDisplayedNotes[0].ownTag.name = defs.deleteDisplayedNotesProcess;
+                notesToSave.push(deleteDisplayedNotes[0]);
+            }
+
+            const moveDisplayedNotesProcess = new Note(`Process for moving all notes (except internal ones) which are currently being displayed by the active page. This process expects to be added to a page so that it's displayed as a button. Once pressed it will run the same query that the page does, display a dialog for choosing the new space to move the notes to, and then execute the move.`)
+                .in(systemSpace).setOwnTag(defs.moveDisplayedNotesProcess);
+            moveDisplayedNotesProcess.ownTag.asInternal();
+            moveDisplayedNotesProcess.addTag(system.process);
+            notesToSave.push(moveDisplayedNotesProcess);
+
+            await notu.saveNotes(notesToSave);
+            await notu.saveSpace(systemSpace);
+        }
     }
 }
