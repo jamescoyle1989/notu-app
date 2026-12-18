@@ -1,6 +1,17 @@
 import { Note, NoteTag, Tag } from "notu";
 import { FitnessSpaceSetup } from "./FitnessSpaceSetup";
 
+
+export const ExerciseDifficulties = {
+    'easy': 1,
+    'moderatelyEasy': 2,
+    'moderately': 3,
+    'moderatelyHard': 4,
+    'hard': 5,
+    'failed': 6
+};
+
+
 export class WorkoutExerciseData {
     private _nt: NoteTag;
     constructor(noteTag: NoteTag) {

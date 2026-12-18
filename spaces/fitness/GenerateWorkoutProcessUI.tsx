@@ -4,11 +4,11 @@ import { NotuRenderTools } from "@/helpers/NotuRenderTools";
 import { NotuButton } from "@/helpers/NotuStyles";
 import { Note, Notu, Tag } from "notu";
 import { View, XStack } from "tamagui";
-import { NewExerciseInfo } from "./GenerateWorkoutProcess";
+import { ExerciseInfo } from "./GenerateWorkoutProcess";
 
 export function showProcessOutputScreen(
     workout: Note,
-    newExerciseOptions: Map<Tag, NewExerciseInfo[]>,
+    newExerciseOptions: Map<Tag, ExerciseInfo[]>,
     notu: Notu
 ): UIAction {
 
@@ -16,7 +16,7 @@ export function showProcessOutputScreen(
     let i = -1;
     for (const [tag, newExerciseInfos] of newExerciseOptions) {
         for (const newExerciseInfo of newExerciseInfos) {
-            newExerciseInfo.note.group = getExerciseInfoSummaryText(tag, newExerciseInfo, true);
+            newExerciseInfo.note.group = tag.name;
             newExerciseInfo.note.id = i;
             i--;
         }
@@ -38,7 +38,7 @@ export function showProcessOutputScreen(
     function showChangeExerciseScreen(exerciseTag: Tag): ShowNoteListAction {
         const newExerciseInfos = newExerciseOptions.get(exerciseTag);
         for (const exerciseInfo of newExerciseInfos)
-            exerciseInfo.note.group = getExerciseInfoSummaryText(exerciseTag, exerciseInfo, false);
+            exerciseInfo.note.group = exerciseInfo.isRepeat ? 'Repeats' : 'New'
         const output = new ShowNoteListAction(
             newExerciseInfos.map(x => x.note),
             `${exerciseTag.name} options`,
@@ -48,13 +48,13 @@ export function showProcessOutputScreen(
                 onUIAction: (action: UIAction) => void
             ) => {
                 return (
-                    <XStack style={{alignItems: 'center'}}>
-                        <View style={{alignSelf: 'flex-end', flexShrink: 1}}>
+                    <XStack style={{alignItems: 'center', justifyContent: 'space-between', width: '100%'}}>
+                        <View style={{flexShrink: 1}}>
                             <NoteViewer note={note}
                                         notuRenderTools={notuRenderTools}
                                         onUIAction={onUIAction} />
                         </View>
-                        <NotuButton theme="highlight"
+                        <NotuButton theme="highlight" style={{flexShrink: 0}}
                                     onPress={() => handleSelectExercise(exerciseTag, note, onUIAction)}>
                             Select
                         </NotuButton>
@@ -65,28 +65,9 @@ export function showProcessOutputScreen(
         return output;
     }
 
-    function getExerciseInfoSummaryText(exerciseTag: Tag, exercise: NewExerciseInfo, includeExerciseName: boolean): string {
-        let output = '';
-        if (includeExerciseName)
-            output += `${exerciseTag.name} - `;
-        if (!!exercise.increasedMetric) {
-            output += `${exercise.invertIncreasedMetric ? 'Less' : 'More'} ${exercise.increasedMetric.name}`
-        }
-        if (!!exercise.decreasedMetric) {
-            if (!!exercise.increasedMetric)
-                output += ', ';
-            output += `${exercise.invertDecreasedMetric ? 'More' : 'Less'} ${exercise.decreasedMetric.name}`;
-        }
-        if (exercise.isRepeatOfFailure)
-            output += ' (Previously failed)';
-        else if (exercise.isRepeatOfSuccess)
-            output += ' (Repeat)';
-        return output.trim();
-    }
-
     function handleSelectExercise(exerciseTag: Tag, note: Note, onUIAction: (action: UIAction) => void) {
         for (const exerciseInfo of newExerciseOptions.get(exerciseTag))
-            exerciseInfo.note.group = getExerciseInfoSummaryText(exerciseTag, exerciseInfo, true);
+            exerciseInfo.note.group = exerciseTag.name;
         for (let i = 0; i < displayNotes.length; i++) {
             const displayNote = displayNotes[i];
             if (!!displayNote.getTag(exerciseTag)) {
@@ -111,13 +92,14 @@ export function showProcessOutputScreen(
             onUIAction: (action: UIAction) => void
         ) => {
             return (
-                <XStack style={{alignItems: 'center'}}>
-                    <View style={{alignSelf: 'flex-end', flexShrink: 1}}>
+                <XStack style={{alignItems: 'center', justifyContent: 'space-between', width: '100%'}}>
+                    <View style={{flexShrink: 1}}>
                         <NoteViewer note={note}
                                     notuRenderTools={notuRenderTools}
                                     onUIAction={onUIAction} />
                     </View>
-                    <NotuButton theme="highlight" onPress={() => handleChangeExercise(note, onUIAction)}>
+                    <NotuButton theme="highlight" style={{flexShrink: 0}}
+                                onPress={() => handleChangeExercise(note, onUIAction)}>
                         Change
                     </NotuButton>
                 </XStack>
