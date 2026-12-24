@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { NotuCache, ParsedQuery, ParsedTag, Tag } from 'notu';
+import { NotuCache, ParsedQuery, ParsedTag, Space, Tag } from 'notu';
 import { mapDateToNumber } from './SQLMappings';
 
 export function buildNotesQuery(
@@ -56,6 +56,14 @@ function buildNewNotesQueryPortion(
     else
         throw Error('Invalid portion');
 
+    for (let i = 0; i < parsedQuery.spaces.length; i++) {
+        if (!output.includes(`{space${i}}`))
+            continue;
+        const parsedSpace = parsedQuery.spaces[i];
+        let space = cache.getSpaceByName(parsedSpace.name);
+        output = output.replace(`{space${i}}`, buildSpaceCondition(space));
+    }
+
     for (let i = 0; i < parsedQuery.tags.length; i++) {
         if (!output.includes(`{tag${i}}`))
             continue;
@@ -67,18 +75,26 @@ function buildNewNotesQueryPortion(
                 !!parsedTag.space ? cache.getSpaceByName(parsedTag.space).id : spaceId
             );
         }
-        else if (!!spaceId)
-            tag = cache.getTagByName(parsedTag.name, spaceId);
         else {
-            const tags = cache.getTagsByName(parsedTag.name);
-            if (tags.length > 1)
-                throw Error(`Unable to uniquely identify tag '${parsedTag.name}', please include space name`);
-            tag = tags[0];
+            try {
+                tag = cache.getTagByName(parsedTag.name);
+            }
+            catch (err) {
+                if (!!spaceId)
+                    tag = cache.getTagByName(parsedTag.name, spaceId);
+                else
+                    throw err;
+            }
         }
         output = output.replace(`{tag${i}}`, tagBuilder(parsedQuery, i, tag));
     }
 
     return output;
+}
+
+
+function buildSpaceCondition(space: Space): string {
+    return `(n.spaceId = ${space.id})`;
 }
 
 
